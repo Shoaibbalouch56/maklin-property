@@ -8,6 +8,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { PropertiesModule } from './properties/properties.module';
 import { AdminAuthModule } from './admin-auth/admin-auth.module';
 import { SubmissionsModule } from './submissions/submissions.module';
+import { BlogsModule } from './blogs/blogs.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SubmissionsModule } from './submissions/submissions.module';
     PropertiesModule,
     AdminAuthModule,
     SubmissionsModule,
+    BlogsModule,
   ],
   controllers: [AppController],
   providers: [
