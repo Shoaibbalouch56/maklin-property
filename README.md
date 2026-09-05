@@ -13,7 +13,7 @@ NestJS REST API for the Super App (hotel booking, properties, payments, messagin
 
 ```bash
 npm install
-cp .env.example .env   # fill in DATABASE_URL, JWT_SECRET, GCP_* etc.
+copy .env.example .env   # update DATABASE_URL for your local PostgreSQL
 npx prisma migrate deploy
 npm run dev
 ```

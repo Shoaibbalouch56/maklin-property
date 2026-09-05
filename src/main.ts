@@ -12,24 +12,15 @@ async function bootstrap() {
 
   if (!databaseUrl) {
     throw new Error(
-      'DATABASE_URL is not set. Add it in Render Environment settings.',
+      'DATABASE_URL is not set. Copy .env.example to .env and configure your local PostgreSQL connection.',
     );
   }
 
   try {
     const host = new URL(databaseUrl).hostname;
     logger.log(`Using database host: ${host}`);
-    const onRender = process.env.RENDER === 'true';
-    if (onRender && (host === 'localhost' || host === '127.0.0.1')) {
-      throw new Error(
-        'DATABASE_URL uses localhost. On Render you must use Render Postgres Internal URL.',
-      );
-    }
   } catch (error) {
     if (error instanceof Error && error.message.includes('DATABASE_URL')) {
-      throw error;
-    }
-    if (error instanceof Error && error.message.includes('localhost')) {
       throw error;
     }
     throw new Error('DATABASE_URL is invalid.');
