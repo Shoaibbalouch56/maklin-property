@@ -45,9 +45,34 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-secret'],
   });
 
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
+  // Production serves this API under https://<domain>/api, so Nest routes sit
+  // behind a global prefix. useStaticAssets() is NOT affected by that prefix,
+  // so /api/uploads/... 404s even though the file is on disk. Mount the uploads
+  // folder under both paths and keep the prefix in one place.
+  const globalPrefix = (process.env.API_GLOBAL_PREFIX ?? 'api').replace(
+    /^\/+|\/+$/g,
+    '',
+  );
+  const uploadsRoot = join(process.cwd(), 'uploads');
+
+  app.useStaticAssets(uploadsRoot, {
     prefix: '/uploads',
+    index: false,
   });
+
+  if (globalPrefix) {
+    app.useStaticAssets(uploadsRoot, {
+      prefix: `/${globalPrefix}/uploads`,
+      index: false,
+    });
+
+    app.setGlobalPrefix(globalPrefix);
+  }
+
+  logger.log(`Serving uploads from ${uploadsRoot}`);
+  logger.log(
+    `Global route prefix: ${globalPrefix ? `/${globalPrefix}` : '(none)'}`,
+  );
 
   const config = new DocumentBuilder()
     .setTitle('Maklin Admin API')
