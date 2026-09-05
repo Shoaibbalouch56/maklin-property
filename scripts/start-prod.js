@@ -1,8 +1,7 @@
 /**
- * Production start for Render / cloud hosts.
- * - Ensures SSL for Render Postgres
- * - Validates DATABASE_URL is not localhost on Render
- * - Runs prisma migrate deploy (with clear logs)
+ * Local production start.
+ * - Validates the local PostgreSQL connection setting
+ * - Runs pending Prisma migrations
  * - Starts Nest on 0.0.0.0
  */
 const { spawnSync } = require('child_process');
@@ -14,38 +13,20 @@ function fail(message) {
   process.exit(1);
 }
 
-function withSsl(url) {
-  if (!url) return url;
-  if (/([?&])sslmode=/i.test(url)) return url;
-  return url.includes('?') ? `${url}&sslmode=require` : `${url}?sslmode=require`;
-}
-
-process.env.DATABASE_URL = withSsl(process.env.DATABASE_URL || '');
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  fail(
-    'DATABASE_URL is missing. In Render → Environment, set DATABASE_URL to your Render Postgres Internal URL.',
-  );
+  fail('DATABASE_URL is missing. Copy .env.example to .env and configure PostgreSQL.');
 }
 
 let host = '';
 try {
   host = new URL(databaseUrl).hostname;
 } catch {
-  fail('DATABASE_URL is invalid. Use a full postgres URL from Render Postgres.');
+  fail('DATABASE_URL is invalid. Use a full local PostgreSQL URL.');
 }
 
 console.log(`[start-prod] Database host: ${host}`);
-
-if (
-  process.env.RENDER === 'true' &&
-  (host === 'localhost' || host === '127.0.0.1')
-) {
-  fail(
-    'DATABASE_URL points to localhost. Render cannot reach your PC database. Use Render Postgres Internal Database URL.',
-  );
-}
 
 const mainCandidates = [
   path.join(process.cwd(), 'dist', 'src', 'main.js'),
@@ -81,7 +62,7 @@ if (migrate.status !== 0) {
 
   if (push.status !== 0) {
     fail(
-      'Database sync failed. Check DATABASE_URL (use Internal URL + ssl) and Render Postgres status.',
+      'Database sync failed. Check that local PostgreSQL is running and DATABASE_URL is correct.',
     );
   }
 
